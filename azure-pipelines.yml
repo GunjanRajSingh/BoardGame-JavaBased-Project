@@ -3,7 +3,7 @@ name: BoardGame-Project
 trigger:
  branches:
    include:
-     - main
+     - none
 
 pool:
   vmImage: ubuntu-latest
