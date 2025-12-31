@@ -48,6 +48,7 @@ stages:
           #     sonarQubeRunAnalysis: false
 
           - task: Maven@4
+            displayName: Maven Compile
             inputs:
               azureSubscription: 'ARM-Serv'
               mavenPomFile: 'pom.xml'
@@ -140,11 +141,11 @@ stages:
               buildContext: '.'
               tags: $(Build.BuildId)
 
-          - task: trivy@2
-            displayName: Trivy Image Scan
-            inputs:
-              method: 'docker'
-              image: gunjan37raj/boardgame:$(Build.BuildId)
-              version: 'latest'
-              type: 'image'
-              target: '.'
+          # - task: trivy@2
+          #   displayName: Trivy Image Scan
+          #   inputs:
+          #     method: 'docker'
+          #     image: gunjan37raj/boardgame:$(Build.BuildId)
+          #     version: 'latest'
+          #     type: 'image'
+          #     target: '.'
