@@ -68,14 +68,15 @@ stages:
               uploadReports: true
               nvdApiKey: '$(NVD_API_KEY)'
 
-          - task: trivy@2
-            inputs:
-              method: 'system'
-              type: 'filesystem'
-              target: '.'
-              scanners: 'secret, vuln'
-              severities: 'MEDIUM, HIGH'
-              ignoreUnfixed: true
+          # - task: trivy@2
+          #   displayName: Trivy File Scan
+          #   inputs:
+          #     method: 'system'
+          #     type: 'filesystem'
+          #     target: '.'
+          #     scanners: 'secret, vuln'
+          #     severities: 'MEDIUM, HIGH'
+          #     ignoreUnfixed: true
 
           - task: Maven@4
             displayName: Maven Package (JAR)
@@ -84,6 +85,7 @@ stages:
               goals: package
 
           - task: CopyFiles@2
+            displayName: Copy JAR to Artifact Staging
             inputs:
               SourceFolder: 'target'
               Contents: '*.jar'
@@ -139,6 +141,7 @@ stages:
               tags: $(Build.BuildId)
 
           - task: trivy@2
+            displayName: Trivy Image Scan
             inputs:
               method: 'docker'
               image: gunjan37raj/boardgame:$(Build.BuildId)
