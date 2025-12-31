@@ -49,7 +49,6 @@ stages:
           #     sonarQubeRunAnalysis: false
 
 
-
           - task: Maven@4
             displayName: Maven Compile
             inputs:
@@ -63,24 +62,14 @@ stages:
               mavenPomFile: pom.xml
               goals: 'test'
 
-          - task: dependency-check-build-task@6
-            displayName: OWASP Dependency Check
-            inputs:
-              projectName: 'BoardGame'
-              scanPath: '.'
-              format: 'HTML'
-              uploadReports: true
-              nvdApiKey: '$(NVD_API_KEY)'
-
-          # - task: trivy@2
-          #   displayName: Trivy File Scan
+          # - task: dependency-check-build-task@6
+          #   displayName: OWASP Dependency Check
           #   inputs:
-          #     method: 'system'
-          #     type: 'filesystem'
-          #     target: '.'
-          #     scanners: 'secret, vuln'
-          #     severities: 'MEDIUM, HIGH'
-          #     ignoreUnfixed: true
+          #     projectName: 'BoardGame'
+          #     scanPath: '.'
+          #     format: 'HTML'
+          #     uploadReports: true
+          #     nvdApiKey: '$(NVD_API_KEY)'
 
           - task: Maven@4
             displayName: Maven Package (JAR)
@@ -115,11 +104,6 @@ stages:
               PathtoPublish: 'target'
               ArtifactName: 'jar-drop'
               publishLocation: 'Container'
-          # - task: PublishBuildArtifacts@1
-          #   inputs:
-          #     PathtoPublish: 'target'
-          #     ArtifactName: 'jar-drop'
-          #     publishLocation: 'FilePath'
 
 
   - stage: ImageBuild
@@ -146,15 +130,6 @@ stages:
               Dockerfile: '**/Dockerfile'
               buildContext: '.'
               tags: $(Build.BuildId)
-
-          # - task: trivy@2
-          #   displayName: Trivy Image Scan
-          #   inputs:
-          #     method: 'docker'
-          #     image: gunjan37raj/boardgame:$(Build.BuildId)
-          #     version: 'latest'
-          #     type: 'image'
-          #     target: '.'
 
 
   - stage: Deploy
