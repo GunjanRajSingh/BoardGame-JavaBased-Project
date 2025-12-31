@@ -112,7 +112,6 @@ stages:
           - task: PublishBuildArtifacts@1
             displayName: Publish JAR Artifact
             inputs:
-              # PathtoPublish: '$(Build.ArtifactStagingDirectory)'
               PathtoPublish: 'target'
               ArtifactName: 'jar-drop'
               publishLocation: 'Container'
