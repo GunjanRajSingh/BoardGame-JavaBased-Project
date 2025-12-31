@@ -28,7 +28,7 @@ stages:
           #   inputs:
           #     azureSubscription: 'ARM-Serv'
           #     mavenPomFile: 'pom.xml'
-          #     goals: 'clean package'
+          #     goals: 'clean package'        ## Compile, Unit tests, JAR create
           #     publishJUnitResults: true
           #     testResultsFiles: '**/surefire-reports/TEST-*.xml'
           #     javaHomeOption: 'JDKVersion'
@@ -72,6 +72,7 @@ stages:
           - task: PublishBuildArtifacts@1
             displayName: Publish JAR Artifact
             inputs:
-              PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+              # PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+              PathtoPublish: 'target'
               ArtifactName: 'jar-drop'
               publishLocation: 'Container'
