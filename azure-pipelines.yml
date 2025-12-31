@@ -1,0 +1,77 @@
+name: BoardGame-Project
+
+trigger:
+- main
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: CI
+    displayName: Build & Test
+    jobs:
+      - job: Build
+        displayName: Build & Test
+        steps:
+          - checkout: self
+
+          # Java setup
+          - task: JavaToolInstaller@1
+            displayName: Java Installer/Setup
+            inputs:
+              versionSpec: '20'
+              jdkArchitectureOption: 'x64'
+              jdkSourceOption: 'PreInstalled'
+
+          # Maven build
+          # - task: Maven@4
+          #   inputs:
+          #     azureSubscription: 'ARM-Serv'
+          #     mavenPomFile: 'pom.xml'
+          #     goals: 'clean package'
+          #     publishJUnitResults: true
+          #     testResultsFiles: '**/surefire-reports/TEST-*.xml'
+          #     javaHomeOption: 'JDKVersion'
+          #     mavenVersionOption: 'Default'
+          #     mavenAuthenticateFeed: false
+          #     effectivePomSkip: false
+          #     sonarQubeRunAnalysis: false
+
+          - task: Maven@4
+            inputs:
+              azureSubscription: 'ARM-Serv'
+              mavenPomFile: 'pom.xml'
+              goals: 'compile'
+
+          - task: Maven@4
+            displayName: Maven Compile
+            inputs:
+              mavenPomFile: pom.xml
+              goals: 'test'
+
+          - task: Maven@4
+            displayName: Maven Package (JAR)
+            inputs:
+              mavenPomFile: pom.xml
+              goals: package
+
+          - task: PublishTestResults@2
+            displayName: Publish JUnit Test Results
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: '**/surefire-reports/TEST-*.xml'
+              failTaskOnFailedTests: true
+
+          - task: PublishCodeCoverageResults@1
+            displayName: Publish JaCoCo Coverage
+            inputs:
+              codeCoverageTool: JaCoCo
+              summaryFileLocation: '**/target/site/jacoco/jacoco.xml'
+              reportDirectory: '**/target/site/jacoco'
+
+          - task: PublishBuildArtifacts@1
+            displayName: Publish JAR Artifact
+            inputs:
+              PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+              ArtifactName: 'jar-drop'
+              publishLocation: 'Container'
