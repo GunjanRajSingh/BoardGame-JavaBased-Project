@@ -15,6 +15,14 @@ stages:
         steps:
           - checkout: self
 
+          - task: Gitleaks@3
+            displayName: Git Leaks
+            inputs:
+              scanlocation: '$(Build.SourcesDirectory)'
+              configtype: 'default'
+              reportformat: 'sarif'
+              reportname: 'gitleakscan_report'
+
           # Java setup
           - task: JavaToolInstaller@1
             displayName: Java Installer/Setup
@@ -49,11 +57,35 @@ stages:
               mavenPomFile: pom.xml
               goals: 'test'
 
+          - task: dependency-check-build-task@6
+            displayName: OWASP Dependency Check
+            inputs:
+              projectName: 'BoardGame'
+              scanPath: '.'
+              format: 'HTML'
+              uploadReports: true
+              nvdApiKey: '$(NVD_API_KEY)'
+
+          - task: trivy@2
+            inputs:
+              method: 'system'
+              type: 'filesystem'
+              target: '.'
+              scanners: 'secret, vuln'
+              severities: 'MEDIUM, HIGH'
+              ignoreUnfixed: true
+
           - task: Maven@4
             displayName: Maven Package (JAR)
             inputs:
               mavenPomFile: pom.xml
               goals: package
+
+          - task: CopyFiles@2
+            inputs:
+              SourceFolder: 'target'
+              Contents: '*.jar'
+              TargetFolder: '$(Build.ArtifactStagingDirectory)'
 
           - task: PublishTestResults@2
             displayName: Publish JUnit Test Results
@@ -62,7 +94,7 @@ stages:
               testResultsFiles: '**/surefire-reports/TEST-*.xml'
               failTaskOnFailedTests: true
 
-          - task: PublishCodeCoverageResults@1
+          - task: PublishCodeCoverageResults@2
             displayName: Publish JaCoCo Coverage
             inputs:
               codeCoverageTool: JaCoCo
@@ -76,3 +108,38 @@ stages:
               PathtoPublish: 'target'
               ArtifactName: 'jar-drop'
               publishLocation: 'Container'
+
+
+
+  - stage: ImageBuild
+    displayName: Image Build & Push
+    dependsOn: CI
+    condition: succeeded()
+    jobs:
+      - job: ImageBuild
+        displayName: Image Build & Push
+        steps:
+          - checkout: self
+
+          - task: DockerInstaller@0
+            displayName: Docker Tool Install
+            inputs:
+              dockerVersion: '17.09.0-ce'
+
+          - task: Docker@2
+            displayName: Docker Image Build & Push
+            inputs:
+              containerRegistry: 'Docker-Service-Conn'
+              repository: 'gunjan37raj/boardgame'
+              command: 'buildAndPush'
+              Dockerfile: '**/Dockerfile'
+              buildContext: '.'
+              tags: $(Build.BuildId)
+
+          - task: trivy@2
+            inputs:
+              method: 'docker'
+              image: gunjan37raj/boardgame:$(Build.BuildId)
+              version: 'latest'
+              type: 'image'
+              target: '.'
