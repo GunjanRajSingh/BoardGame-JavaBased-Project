@@ -113,7 +113,11 @@ stages:
               PathtoPublish: 'target'
               ArtifactName: 'jar-drop'
               publishLocation: 'Container'
-
+          - task: PublishBuildArtifacts@1
+            inputs:
+              PathtoPublish: 'target'
+              ArtifactName: 'jar-drop'
+              publishLocation: 'FilePath'
 
 
   - stage: ImageBuild
@@ -149,3 +153,24 @@ stages:
           #     version: 'latest'
           #     type: 'image'
           #     target: '.'
+
+
+  - stage: Deploy
+    displayName: Deploy to VM
+    dependsOn: ImageBuild
+    condition: succeeded()
+    jobs:
+      - job: Deploy
+        displayName: Deploy to VM
+        steps:
+          - checkout: self
+
+          - task: SSH@0
+            displayName: SSH to VM
+            inputs:
+              sshEndpoint: 'VM-Connc'
+              runOptions: 'commands'
+              commands: |
+                docker pull gunjan37raj/boardgame:$(Build.BuildId)                
+                docker run -d -p 9898:8080 gunjan37raj/boardgame:$(Build.BuildId)
+              readyTimeout: '20000'
