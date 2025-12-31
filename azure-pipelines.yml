@@ -1,7 +1,9 @@
 name: BoardGame-Project
 
 trigger:
-- main
+ branches:
+   include:
+     - main
 
 pool:
   vmImage: ubuntu-latest
