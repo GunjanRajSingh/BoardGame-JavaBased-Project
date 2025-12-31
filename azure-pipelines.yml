@@ -19,7 +19,7 @@ stages:
           - task: JavaToolInstaller@1
             displayName: Java Installer/Setup
             inputs:
-              versionSpec: '20'
+              versionSpec: '17'
               jdkArchitectureOption: 'x64'
               jdkSourceOption: 'PreInstalled'
 
