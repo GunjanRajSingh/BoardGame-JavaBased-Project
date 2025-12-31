@@ -8,6 +8,7 @@ trigger:
 pool:
   vmImage: ubuntu-latest
 
+
 stages:
   - stage: CI
     displayName: Build & Test
@@ -46,6 +47,8 @@ stages:
           #     mavenAuthenticateFeed: false
           #     effectivePomSkip: false
           #     sonarQubeRunAnalysis: false
+
+
 
           - task: Maven@4
             displayName: Maven Compile
@@ -113,11 +116,11 @@ stages:
               PathtoPublish: 'target'
               ArtifactName: 'jar-drop'
               publishLocation: 'Container'
-          - task: PublishBuildArtifacts@1
-            inputs:
-              PathtoPublish: 'target'
-              ArtifactName: 'jar-drop'
-              publishLocation: 'FilePath'
+          # - task: PublishBuildArtifacts@1
+          #   inputs:
+          #     PathtoPublish: 'target'
+          #     ArtifactName: 'jar-drop'
+          #     publishLocation: 'FilePath'
 
 
   - stage: ImageBuild
